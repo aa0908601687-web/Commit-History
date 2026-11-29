@@ -1,0 +1,80 @@
+name: OF-LGBM integrated latest-history research E2E
+on:
+  pull_request:
+    paths:
+      - 'verification/of_lgbm_data/integrated_20261129/**'
+      - '.github/workflows/of-lgbm-integrated-latest-history.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'verification/of_lgbm_data/integrated_20261129/**'
+      - '.github/workflows/of-lgbm-integrated-latest-history.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrated:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - game: power
+            file: power_history_archive.csv
+            rows: 1967
+            cutoff: '115000095'
+          - game: lotto
+            file: lotto_history_mirror.csv
+            rows: 415
+            cutoff: '115000109'
+          - game: '539'
+            file: 539_history_mirror.csv
+            rows: 1128
+            cutoff: '115000288'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install existing OpenFE and LightGBM research dependencies
+        run: python -m pip install --disable-pip-version-check -r verification/of_lgbm_requirements.txt
+      - name: Verify imports and run latest integrated CSV E2E
+        env:
+          GAME: ${{ matrix.game }}
+          HIST: verification/of_lgbm_data/integrated_20261129/${{ matrix.file }}
+          ROWS: ${{ matrix.rows }}
+          CUTOFF: ${{ matrix.cutoff }}
+        run: |
+          set -euo pipefail
+          python -c 'import openfe, lightgbm, numpy, pandas'
+          sha256sum "$HIST" > history-sha256.txt
+          python verification/of_lgbm_real_history_gate.py --game "$GAME" --csv "$HIST" --output history-audit.json
+          python verification/of_lgbm_all_operator_e2e.py --game "$GAME" --csv "$HIST" --output of-lgbm-evidence.json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          a = json.loads(Path('history-audit.json').read_text())
+          d = json.loads(Path('of-lgbm-evidence.json').read_text())
+          assert a['rows'] == int(os.environ['ROWS'])
+          assert a['last_id'] == os.environ['CUTOFF']
+          assert a['chronological_and_legal_range_verified']
+          assert d['history_draws'] == a['rows'] and d['data_cutoff'] == a['last_id']
+          assert d['openfe_23_operator_execution_verified']
+          assert d['all_23_operator_families_passed_to_lightgbm']
+          assert d['lightgbm_trained_and_scored']
+          assert d['feature_window_lengths'] == [10,20]
+          assert d['full_archive_training_anchors'] == a['rows'] - 20
+          assert d['three_view_weights'] is None
+          assert d['exact_candidates'] == (56 if os.environ['GAME'] == '539' else 28)
+          assert not d['official_data_verified']
+          assert not d['out_of_sample_predictive_advantage_verified']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-research-${{ matrix.game }}-${{ github.run_id }}
+          path: |
+            history-sha256.txt
+            history-audit.json
+            of-lgbm-evidence.json
