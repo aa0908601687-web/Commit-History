@@ -62,3 +62,30 @@ jobs:
           assert ((pred >= 0) & (pred <= 1)).all() and np.allclose(pred.sum(axis=1), 1)
           print('Real 1016 checkpoint inference passed')
           PY
+      - name: Three-game integrated synthetic E2E
+        run: |
+          python -m pip install -r verification/openfepp_v3_requirements.txt
+          PYTHONPATH=verification python - <<'PY'
+          import pathlib, random, json, torch, ldm_limix
+          from ldm_limix import LimiXPredictor
+          from limix_three_lottery_runner import run_zone
+          from openfepp_v3_runner import CONFIGS
+          config = pathlib.Path(ldm_limix.__file__).parent / 'config' / 'cls_default_noretrieval_v2.json'
+          p = LimiXPredictor(device=torch.device('cpu'), model_path='LimiX-2-1016.ckpt', inference_config=str(config))
+          report = {}
+          for game, (maximum, count, second_max) in CONFIGS.items():
+              rng = random.Random(20261130 + maximum)
+              draws = [tuple(sorted(rng.sample(range(1, maximum+1), count))) for _ in range(32)]
+              result = run_zone(draws, maximum, count, p)
+              assert len(set(result['ticket'])) == count
+              assert all(1 <= n <= maximum for n in result['ticket'])
+              assert len(result['limix_probabilities']) == maximum
+              assert result['audit']['operator_families_in_model'] == 23
+              report[game] = {'passed': True, 'synthetic': True, 'first_zone_only': True}
+              print(game, 'integrated synthetic E2E passed', flush=True)
+          pathlib.Path('limix-e2e-report.json').write_text(json.dumps(report, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: limix-synthetic-e2e-report
+          path: limix-e2e-report.json
