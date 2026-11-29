@@ -40,8 +40,11 @@ def main():
             digest.update(chunk)
     if digest.hexdigest() != args.sha256.lower():
         raise ValueError("checkpoint SHA-256 mismatch")
-    from inference.predictor import LimiXPredictor
+    from ldm_limix import LimiXPredictor
     import torch
+    import os
+    for key, value in {'RANK':'0','WORLD_SIZE':'1','MASTER_ADDR':'127.0.0.1','MASTER_PORT':'29500'}.items():
+        os.environ.setdefault(key, value)
     predictor = LimiXPredictor(device=torch.device(args.device), model_path=args.checkpoint, inference_config=args.config)
     draws, second, cutoff = read_real_csv(args.csv, args.game)
     maximum, count, second_max = CONFIGS[args.game]
