@@ -1,5 +1,9 @@
 name: Causilo 1.5 optional research comparison
 on:
+  pull_request:
+    paths:
+      - 'verification/causilo15_research*'
+      - '.github/workflows/causilo15-research.yml'
   workflow_dispatch:
     inputs:
       accept_research_license:
@@ -10,8 +14,33 @@ on:
 permissions:
   contents: read
 jobs:
+  install_and_connect:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install independent CPU research environment
+        run: |
+          python -m venv .causilo-venv
+          .causilo-venv/bin/python -m pip install -r verification/causilo15_research_requirements.txt
+          .causilo-venv/bin/python -m pip check
+      - name: Validate imports and classification adapter without downloading weights
+        run: |
+          HF_HUB_OFFLINE=1 .causilo-venv/bin/python - <<'PY'
+          import sys
+          import importlib.metadata as m
+          sys.path.insert(0,'verification')
+          from causilo15_research import run, CausiloClassifier
+          clf=CausiloClassifier(n_estimators=4,random_state=42,device='cpu')
+          assert m.version('causilo')=='1.5.1'
+          assert callable(run) and callable(clf.fit) and callable(clf.predict_proba)
+          print('PASS: installation and classifier interface; model weights and inference not tested')
+          PY
   comparison:
-    if: inputs.accept_research_license == true
+    if: github.event_name == 'workflow_dispatch' && inputs.accept_research_license == true
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     strategy:
