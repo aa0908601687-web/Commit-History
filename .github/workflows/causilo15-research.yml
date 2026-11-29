@@ -1,0 +1,37 @@
+name: Causilo 1.5 optional research comparison
+on:
+  workflow_dispatch:
+    inputs:
+      accept_research_license:
+        description: 'I have reviewed the model license and accept research-only use'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  comparison:
+    if: inputs.accept_research_license == true
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - game: power
+            file: power_history_archive.csv
+          - game: lotto
+            file: lotto_history_mirror.csv
+          - game: '539'
+            file: 539_history_mirror.csv
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r verification/causilo15_research_requirements.txt
+      - run: python verification/causilo15_research.py --game "${{ matrix.game }}" --csv "verification/of_lgbm_data/integrated_20261129/${{ matrix.file }}" --output comparison.json --accept-research-license
+      - uses: actions/upload-artifact@v4
+        with:
+          name: causilo-research-${{ matrix.game }}
+          path: comparison.json
