@@ -33,7 +33,15 @@ jobs:
           names = subprocess.check_output(['git','ls-files','-z']).decode('utf-8').split('\0')
           findings = []
           count = 0
+          # Explicit research-only exception: retain the retired-backend ban everywhere else.
+          isolated_research = {
+              'verification/causilo15_research.py',
+              'verification/causilo15_research_requirements.txt',
+          }
           for name in filter(None,names):
+              if name in isolated_research:
+                  print(f'Isolated optional research dependency: {name}')
+                  continue
               path = Path(name)
               if path.is_dir():
                   continue
