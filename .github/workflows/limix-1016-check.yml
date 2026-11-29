@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - run: python -m pip install numpy pandas
       - run: python -m unittest discover -s verification -p test_limix_probability_bridge.py
       - run: python -m py_compile verification/limix_three_lottery_runner.py
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - run: python -m pip install ldm-limix==2.0.0
       - run: python -c "from importlib.metadata import version; print(version('ldm-limix'))"
       - run: python -c "from ldm_limix import LimiXPredictor; import inspect; print(inspect.signature(LimiXPredictor))"
