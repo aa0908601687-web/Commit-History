@@ -1,0 +1,41 @@
+{
+  "as_of": "2026-11-29",
+  "status": "third_party_cross_checked_pending_official_authentication",
+  "canonical_snapshot_unchanged": true,
+  "production_use_approved": false,
+  "datasets": {
+    "539": {
+      "path": "verification/of_lgbm_data/pending_20261129/539_history_mirror.csv",
+      "added": 9,
+      "existing": 1119,
+      "combined": 1128,
+      "last": "115000288",
+      "sources": [
+        "https://playsport539.com/lottery/539/history/",
+        "https://miao-cai.com/jcai-539/history"
+      ]
+    },
+    "power": {
+      "path": "verification/of_lgbm_data/pending_20261129/power_history_archive.csv",
+      "added": 3,
+      "existing": 1964,
+      "combined": 1967,
+      "last": "115000095",
+      "sources": [
+        "https://miao-cai.com/power-lottery/history",
+        "https://api.lottery.com.tw/wl"
+      ]
+    },
+    "lotto": {
+      "path": "verification/of_lgbm_data/pending_20261129/lotto_history_mirror.csv",
+      "added": 3,
+      "existing": 412,
+      "combined": 415,
+      "last": "115000109",
+      "sources": [
+        "https://midasnets.com/lottery/biglotto/history",
+        "https://lottotw.com/lotto649/history/2026.html"
+      ]
+    }
+  }
+}
