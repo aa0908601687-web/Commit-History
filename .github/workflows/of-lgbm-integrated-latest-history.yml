@@ -1,14 +1,16 @@
-name: OF-LGBM integrated latest-history research E2E
+name: OpenFE++ V3 independent latest-history research E2E
 on:
   pull_request:
     paths:
       - 'verification/of_lgbm_data/integrated_20261129/**'
       - '.github/workflows/of-lgbm-integrated-latest-history.yml'
+      - 'verification/openfepp_v3*'
   push:
     branches: [main]
     paths:
       - 'verification/of_lgbm_data/integrated_20261129/**'
       - '.github/workflows/of-lgbm-integrated-latest-history.yml'
+      - 'verification/openfepp_v3*'
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,8 +39,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - name: Install existing OpenFE and LightGBM research dependencies
-        run: python -m pip install --disable-pip-version-check -r verification/of_lgbm_requirements.txt
+      - name: Install independent V3 and LightGBM dependencies
+        run: python -m pip install --disable-pip-version-check -r verification/openfepp_v3_requirements.txt
       - name: Verify imports and run latest integrated CSV E2E
         env:
           GAME: ${{ matrix.game }}
@@ -47,10 +49,11 @@ jobs:
           CUTOFF: ${{ matrix.cutoff }}
         run: |
           set -euo pipefail
-          python -c 'import openfe, lightgbm, numpy, pandas'
+          python -c 'import importlib.util, lightgbm, numpy, pandas; assert importlib.util.find_spec("openfe") is None'
+          python verification/openfepp_v3_test.py
           sha256sum "$HIST" > history-sha256.txt
           python verification/of_lgbm_real_history_gate.py --game "$GAME" --csv "$HIST" --output history-audit.json
-          python verification/of_lgbm_all_operator_e2e.py --game "$GAME" --csv "$HIST" --output of-lgbm-evidence.json
+          python verification/openfepp_v3_runner.py --game "$GAME" --csv "$HIST" --output of-lgbm-evidence.json
           python - <<'PY'
           import json, os
           from pathlib import Path
@@ -60,6 +63,8 @@ jobs:
           assert a['last_id'] == os.environ['CUTOFF']
           assert a['chronological_and_legal_range_verified']
           assert d['history_draws'] == a['rows'] and d['data_cutoff'] == a['last_id']
+          assert d['original_openfe_runtime_required'] is False
+          assert d['official_openfepp_implementation'] is False
           assert d['openfe_23_operator_execution_verified']
           assert d['all_23_operator_families_passed_to_lightgbm']
           assert d['lightgbm_trained_and_scored']
