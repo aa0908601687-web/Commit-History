@@ -28,3 +28,37 @@ jobs:
       - run: python -m pip install ldm-limix==2.0.0
       - run: python -c "from importlib.metadata import version; print(version('ldm-limix'))"
       - run: python -c "from ldm_limix import LimiXPredictor; import inspect; print(inspect.signature(LimiXPredictor))"
+  checkpoint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RANK: '0'
+      WORLD_SIZE: '1'
+      MASTER_ADDR: '127.0.0.1'
+      MASTER_PORT: '29500'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ldm-limix==2.0.0 huggingface_hub lightgbm
+      - name: Download official 1016 checkpoint and verify SHA256
+        run: |
+          curl --fail --location --retry 3 --output LimiX-2-1016.ckpt https://huggingface.co/stable-ai/LimiX-2-1016/resolve/main/LimiX-2-1016.ckpt
+          echo '7522fdeefeb02a84efc5e87e30c6c906d26bdd08a8b5fed4f86867faabf94d4b  LimiX-2-1016.ckpt' | sha256sum -c -
+      - name: Real checkpoint inference on synthetic fixture
+        run: |
+          python - <<'PY'
+          import pathlib, numpy as np, torch, ldm_limix
+          from ldm_limix import LimiXPredictor
+          config = pathlib.Path(ldm_limix.__file__).parent / 'config' / 'cls_default_noretrieval_v2.json'
+          p = LimiXPredictor(device=torch.device('cpu'), model_path='LimiX-2-1016.ckpt', inference_config=str(config))
+          x = np.arange(80, dtype=float).reshape(40, 2)
+          y = np.arange(40) % 2
+          q = np.arange(80, 88, dtype=float).reshape(4, 2)
+          pred = np.asarray(p.predict(x, y, q, task_type='Classification'))
+          assert pred.shape == (4, 2) and np.isfinite(pred).all()
+          assert ((pred >= 0) & (pred <= 1)).all() and np.allclose(pred.sum(axis=1), 1)
+          print('Real 1016 checkpoint inference passed')
+          PY
