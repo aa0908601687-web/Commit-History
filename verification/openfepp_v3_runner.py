@@ -26,7 +26,7 @@ CONFIGS = {"power": (38, 6, 8), "lotto": (49, 6, None), "539": (39, 5, None)}
 
 
 def read_real_csv(csv_path, kind):
-    """Strict chronological and range validation, independent of QUBO/CUDA-Q."""
+    """Strict chronological and range validation, independent of retired optimizers."""
     maximum, count, second_max = CONFIGS[kind]
     # Enforce exact sequence, year rollover, ranges and dates when supplied.
     audit_csv(csv_path, kind, min_rows=25)
