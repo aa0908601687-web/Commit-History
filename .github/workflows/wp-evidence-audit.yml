@@ -38,7 +38,7 @@ jobs:
           print('Pre-draw forecast ledger:',r['prospective_ledger']['status'])
           PY
       - name: Upload evidence report
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: wp-evidence-report-${{ github.run_id }}
           path: evidence-report.json
