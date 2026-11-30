@@ -97,11 +97,15 @@
       "draws": 87
     }
   ],
-  "live_month": "2026-11",
-  "draw_count": 1965,
+  "live_month": "2026-12",
+  "live_months_checked": [
+    "2026-11",
+    "2026-12"
+  ],
+  "draw_count": 1968,
   "first_draw": "097000001",
-  "last_draw": "115000093",
-  "archive_sha256": "f1a992cc266c5751d920f71fe44239508f9124b2fc6afba8baf0cbff17829d5e",
+  "last_draw": "115000096",
+  "archive_sha256": "1801aaa87a636ffe93587a1b95ae1ca86989fa47063e87ddf43d5c66735052e7",
   "feature_window": "last 5/10 draws only",
   "backtest_window": 15
 }
