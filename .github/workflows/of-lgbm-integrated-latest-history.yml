@@ -5,12 +5,14 @@ on:
       - 'verification/of_lgbm_data/integrated_20261129/**'
       - '.github/workflows/of-lgbm-integrated-latest-history.yml'
       - 'verification/openfepp_v3*'
+      - 'verification/sqlite_three_games.py'
   push:
     branches: [main]
     paths:
       - 'verification/of_lgbm_data/integrated_20261129/**'
       - '.github/workflows/of-lgbm-integrated-latest-history.yml'
       - 'verification/openfepp_v3*'
+      - 'verification/sqlite_three_games.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -53,7 +55,8 @@ jobs:
           python verification/openfepp_v3_test.py
           sha256sum "$HIST" > history-sha256.txt
           python verification/of_lgbm_real_history_gate.py --game "$GAME" --csv "$HIST" --output history-audit.json
-          python verification/openfepp_v3_runner.py --game "$GAME" --csv "$HIST" --output of-lgbm-evidence.json
+          python verification/sqlite_three_games.py --source verification/of_lgbm_data/integrated_20261129 --db /tmp/three-games.sqlite > sqlite-import.json
+          python verification/openfepp_v3_runner.py --game "$GAME" --csv "$HIST" --sqlite-db /tmp/three-games.sqlite --output of-lgbm-evidence.json
           python - <<'PY'
           import json, os
           from pathlib import Path
@@ -68,6 +71,9 @@ jobs:
           assert d['openfe_23_operator_execution_verified']
           assert d['all_23_operator_families_passed_to_lightgbm']
           assert d['lightgbm_trained_and_scored']
+          assert d['sqlite_history_used']
+          imported = json.loads(Path('sqlite-import.json').read_text())[os.environ['GAME']]
+          assert imported['rows'] == a['rows'] and imported['sha256'] == d['data_sha256']
           assert d['feature_window_lengths'] == [10,20]
           assert d['full_archive_training_anchors'] == a['rows'] - 20
           assert d['three_view_weights'] is None
@@ -80,6 +86,7 @@ jobs:
         with:
           name: integrated-research-${{ matrix.game }}-${{ github.run_id }}
           path: |
+            sqlite-import.json
             history-sha256.txt
             history-audit.json
             of-lgbm-evidence.json
