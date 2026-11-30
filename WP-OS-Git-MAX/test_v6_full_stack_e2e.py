@@ -40,7 +40,6 @@ class FullStackContractTests(unittest.TestCase):
             "last_draw": "115000091",
             "first_zone": [1, 2, 3, 4, 5, 6],
             "second_zone": 1,
-            "cudaq_layer": {"executed": True},
             "ising_qubo_layer": {"executed": True},
             "ortools_layer": {"executed": True},
             "exact_optimization_layer": {"searched_combinations": 28},
