@@ -25,7 +25,7 @@ jobs:
         run: python WP-OS-Git-MAX/v6_live_api_e2e_probe.py --output v6-live-api-e2e.json
       - name: Upload verified evidence
         if: success()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: v6-live-api-e2e-${{ github.run_id }}
           path: v6-live-api-e2e.json
