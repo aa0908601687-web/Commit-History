@@ -9,8 +9,8 @@ jobs:
   model-audit:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Validate score mapping, temporal isolation and stability calculations
@@ -27,7 +27,7 @@ jobs:
         run: |
           python WP-OS-Git-MAX/v6_model_audit.py --csv WP-OS-Git-MAX/historical_latest_20.csv --max-steps 3 --skip-sensitivity --output v6-model-audit.json
       - name: Upload audit report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: v6-model-audit-report
           path: v6-model-audit.json
