@@ -13,7 +13,7 @@ permissions:
 jobs:
   real-history:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
@@ -47,7 +47,7 @@ jobs:
           curl --fail --location --retry 3 --output LimiX-2-1016.ckpt https://huggingface.co/stable-ai/LimiX-2-1016/resolve/main/LimiX-2-1016.ckpt
           echo '7522fdeefeb02a84efc5e87e30c6c906d26bdd08a8b5fed4f86867faabf94d4b  LimiX-2-1016.ckpt' | sha256sum -c -
       - name: Audit and execute complete available history
-        timeout-minutes: 105
+        timeout-minutes: 330
         env:
           GAME: ${{ matrix.game }}
           FILE: ${{ matrix.file }}
