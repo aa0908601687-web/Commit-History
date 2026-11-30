@@ -36,7 +36,7 @@ jobs:
           assert len(d['blockers'])>=4
           print('PASS: production is correctly blocked; provenance and deployment approval remain separate.')
           PY
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: of-lgbm-production-release-preflight-review-only
           path: of-lgbm-production-preflight.json

@@ -50,7 +50,7 @@ jobs:
           assert any("official" in item for item in report["blockers"])
           print("PASS: unverified history rejected by production release gate")
           PY
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: of-lgbm-official-readiness-review-only
           path: official-readiness.json

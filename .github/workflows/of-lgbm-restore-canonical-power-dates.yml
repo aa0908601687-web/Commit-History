@@ -67,7 +67,7 @@ jobs:
           git push origin HEAD:data/of-lgbm-restore-canonical-power-dates-20261124
       - name: Upload complete restoration review evidence
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: of-lgbm-power-canonical-dates-restoration-report
           path: |

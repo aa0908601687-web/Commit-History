@@ -121,7 +121,7 @@ jobs:
           PY
       - name: Upload E2E evidence
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: of-lgbm-install-e2e-${{ matrix.game }}-${{ matrix.python-version }}
           path: |
