@@ -1,0 +1,74 @@
+name: LimiX full available historical E2E
+on:
+  push:
+    branches: ['feature/limix-1016-three-lottery']
+    paths:
+      - '.github/workflows/limix-real-history-e2e.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - game: power
+            file: power_history_archive.csv
+          - game: lotto
+            file: lotto_history_mirror.csv
+          - game: '539'
+            file: 539_history_mirror.csv
+    env:
+      RANK: '0'
+      WORLD_SIZE: '1'
+      MASTER_ADDR: '127.0.0.1'
+      MASTER_PORT: '29500'
+      OMP_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install integrated dependencies
+        run: python -m pip install ldm-limix==2.0.0 huggingface_hub -r verification/openfepp_v3_requirements.txt
+      - name: Download and verify checkpoint
+        run: |
+          curl --fail --location --retry 3 --output LimiX-2-1016.ckpt https://huggingface.co/stable-ai/LimiX-2-1016/resolve/main/LimiX-2-1016.ckpt
+          echo '7522fdeefeb02a84efc5e87e30c6c906d26bdd08a8b5fed4f86867faabf94d4b  LimiX-2-1016.ckpt' | sha256sum -c -
+      - name: Audit and execute complete available history
+        env:
+          GAME: ${{ matrix.game }}
+          FILE: ${{ matrix.file }}
+        run: |
+          mkdir -p evidence
+          CSV="verification/of_lgbm_data/integrated_20261129/$FILE"
+          python verification/of_lgbm_real_history_gate.py --game "$GAME" --csv "$CSV" --output evidence/data-audit.json
+          CONFIG=$(python -c "import pathlib, ldm_limix; print(pathlib.Path(ldm_limix.__file__).parent / 'config' / 'cls_default_noretrieval_v2.json')")
+          python verification/limix_three_lottery_runner.py --game "$GAME" --csv "$CSV" --checkpoint LimiX-2-1016.ckpt --sha256 7522fdeefeb02a84efc5e87e30c6c906d26bdd08a8b5fed4f86867faabf94d4b --config "$CONFIG" --device cpu | tee evidence/inference.log
+          python - <<'PY'
+          import json, pathlib, os
+          p=pathlib.Path('evidence')
+          audit=json.loads((p/'data-audit.json').read_text())
+          result=json.loads((p/'inference.log').read_text().splitlines()[-1])
+          game=os.environ['GAME']
+          maximum,count={'power':(38,6),'lotto':(49,6),'539':(39,5)}[game]
+          assert result['cutoff']==audit['last_id']
+          ticket=result['first']['ticket']
+          assert len(set(ticket))==count and all(1<=n<=maximum for n in ticket)
+          assert len(result['first']['limix_probabilities'])==maximum
+          assert result['first']['audit']['operator_families_in_model']==23
+          if game=='power':
+              assert 1<=result['second']<=8
+              assert result['second_zone_model']=='frequency baseline'
+          report={'passed':True,'synthetic':False,'full_available_csv':True,'official_provenance_verified':False,'second_zone_model':result['second_zone_model'],'data_audit':audit,'operator_families':23,'predictive_advantage_verified':False}
+          (p/'report.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: limix-real-history-${{ matrix.game }}
+          path: evidence/
