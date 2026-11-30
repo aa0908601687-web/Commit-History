@@ -81,7 +81,7 @@ jobs:
           PY
       - name: Upload real execution evidence
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: v6-tabprep-three-view-evidence
           path: v6-tabprep-three-view-evidence.json

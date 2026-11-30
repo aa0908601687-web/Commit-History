@@ -47,7 +47,7 @@ jobs:
           PY
       - name: Upload research artifact
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: v6-openfe-feature-research-${{ github.run_id }}
           path: v6-openfe-candidate-research.json

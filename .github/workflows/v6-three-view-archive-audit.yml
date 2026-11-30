@@ -86,7 +86,7 @@ jobs:
               raise SystemExit("ERROR: incomplete fixture incorrectly passed full-history audit")
           print("PASS: 20-row fixture correctly rejected as full-history archive")
           PY
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: v6-three-view-fixture-audit
           path: v6-three-view-audit.json
@@ -143,7 +143,7 @@ jobs:
           Path("of-lgbm-sqlite-import-report.json").write_text(json.dumps(result,indent=2)+"\n")
           print(json.dumps(result,indent=2))
           PY
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: of-lgbm-power-research-sqlite
           path: |
@@ -208,7 +208,7 @@ jobs:
           assert 1<=w["outcomes"][0]["second_pick"]<=8
           print("PASS: SQLite -> CSV -> chronological OpenFE+LightGBM -> 8-pool exact selection -> one historical holdout")
           PY
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: of-lgbm-power-sqlite-model-e2e
