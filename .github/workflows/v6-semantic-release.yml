@@ -1,11 +1,9 @@
 name: V6 semantic release after E2E
 on:
-  workflow_run:
-    workflows:
-      - V6 no-cache OpenFE CUDA-Q end-to-end verification
-    types: [completed]
+  workflow_dispatch:
 permissions:
   contents: write
+  actions: read
   issues: write
   pull-requests: write
 concurrency:
@@ -13,16 +11,17 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'push' }}
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     steps:
       - name: Ensure verified commit is still main
         env:
           GH_TOKEN: ${{ github.token }}
-          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+          VERIFIED_SHA: ${{ github.sha }}
         run: |
           MAIN_SHA="$(gh api repos/${{ github.repository }}/git/ref/heads/main --jq '.object.sha')"
-          test "$MAIN_SHA" = "$VERIFIED_SHA" || { echo "main moved since E2E; skip release"; exit 1; }
+          test "$MAIN_SHA" = "$VERIFIED_SHA" || exit 1
+          gh api "repos/${{ github.repository }}/actions/runs?head_sha=$VERIFIED_SHA&branch=main&event=push&per_page=100" --jq '.workflow_runs | map(select(.name == "V6 OF3Q unified offline end-to-end verification")) | sort_by(.created_at) | last | .conclusion' | grep -Fx success
       - uses: actions/checkout@v5
         with:
           ref: main
@@ -30,7 +29,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Install pinned release toolchain
         run: npm install --no-save --package-lock=false semantic-release@24 @semantic-release/commit-analyzer@13 @semantic-release/release-notes-generator@14 @semantic-release/github@11
       - name: Publish GitHub release only
