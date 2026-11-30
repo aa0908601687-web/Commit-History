@@ -15,8 +15,8 @@ jobs:
   read-only-preflight:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Check primary history, source approval, and production blockers
@@ -36,7 +36,7 @@ jobs:
           assert len(d['blockers'])>=4
           print('PASS: production is correctly blocked; provenance and deployment approval remain separate.')
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: of-lgbm-production-release-preflight-review-only
           path: of-lgbm-production-preflight.json
