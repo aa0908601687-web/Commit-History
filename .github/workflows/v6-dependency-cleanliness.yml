@@ -29,7 +29,7 @@ jobs:
           python - <<'PY'
           import subprocess
           from pathlib import Path
-          tokens = ('py'+'tor'+'ch', 'tor'+'ch', 'tor'+'ch'+'vision', 'tor'+'ch'+'audio')
+          tokens = ('py'+'tor'+'ch', 'tor'+'ch', 'tor'+'ch'+'vision', 'tor'+'ch'+'audio', 'cuda'+'q', 'cuda'+'-q', 'nemo'+'tron', 'ro'+'cq')
           names = subprocess.check_output(['git','ls-files','-z']).decode('utf-8').split('\0')
           findings = []
           count = 0
@@ -69,8 +69,7 @@ jobs:
           PY
       - name: Compile retained V6 Python modules
         run: |
-          python -m py_compile WP-OS-Git-MAX/v6_exact_e2e.py WP-OS-Git-MAX/v6_openfe_bridge.py WP-OS-Git-MAX/v6_nemotron_ingest.py
+          python -m py_compile WP-OS-Git-MAX/v6_exact_e2e.py WP-OS-Git-MAX/v6_openfe_bridge.py
       - name: Run dependency-free selection contracts
         run: |
           python -m unittest discover -s WP-OS-Git-MAX -p 'test_v6_exact_e2e.py' -v
-          python -m unittest discover -s WP-OS-Git-MAX -p 'test_v6_nemotron_ingest.py' -v
