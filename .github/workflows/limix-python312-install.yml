@@ -1,6 +1,10 @@
 name: LimiX isolated Python 3.12 install validation
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/limix-python312-install.yml'
   pull_request:
     paths:
       - '.github/workflows/limix-python312-install.yml'

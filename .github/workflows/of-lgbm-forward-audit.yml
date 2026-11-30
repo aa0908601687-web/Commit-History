@@ -77,7 +77,7 @@ jobs:
           PY
       - name: Upload history and independent forward-test evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: of-lgbm-forward-${{ matrix.game }}-${{ github.run_id }}
           path: |

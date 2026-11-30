@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Install actual TabPrep requirements
@@ -75,14 +75,13 @@ jobs:
               'predictive_advantage_verified':False,
               'exact_executed':False,
               'nvidia_gpu_executed':False,
-              'cudaq_executed':False
           }
           Path('v6-tabprep-three-view-evidence.json').write_text(json.dumps(evidence,indent=2))
           print('SUCCESS: real TabPrep train + three-view inference + 28 exact candidates')
           PY
       - name: Upload real execution evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: v6-tabprep-three-view-evidence
           path: v6-tabprep-three-view-evidence.json

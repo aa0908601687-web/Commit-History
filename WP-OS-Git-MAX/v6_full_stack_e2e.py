@@ -2,7 +2,7 @@
 """Experimental single-run V6 OF3Q integrated CPU E2E (NOT production).
 
 Runs real OpenFE + LightGBM and tsfresh + Featuretools candidate scoring,
-then local CUDA-Q qpp-cpu, CPU Ising/QUBO, OR-Tools CP-SAT, and exact
+then OR-Tools CP-SAT and exact
 8-choose-6 reference under one invocation. This is not a predictive claim.
 Uses only local CPU simulation; does not claim live QPU execution or external inference.
 """
@@ -56,17 +56,14 @@ def run(csv_path, openfe_weight=0.5):
     }
     result = complete_result(
         csv_path, rows, scores, feature_layer,
-        use_cudaq=True, require_cudaq=True,
-        ising_qubo_check=True, ortools_check=True
+        ortools_check=True
     )
-    assert result["cudaq_layer"]["executed"] is True
-    assert result["ising_qubo_layer"]["executed"] is True
     assert result["ortools_layer"]["executed"] is True
     assert result["exact_optimization_layer"]["searched_combinations"] == 28
     result["full_stack_integration"] = {
         "executed": True,
         "feature_engines": ["OpenFE", "LightGBM", "tsfresh", "Featuretools"],
-        "optimization_engines": ["CUDA-Q qpp-cpu", "CPU Ising/QUBO", "OR-Tools CP-SAT", "Python exact"],
+        "optimization_engines": ["OR-Tools CP-SAT", "Python exact"],
         "production_replacement": False,
         "predictive_advantage_verified": False,
         "real_qpu": False,

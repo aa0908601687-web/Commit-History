@@ -11,8 +11,8 @@ jobs:
   archive-audit:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Regression check exact eight-number pool enumeration
@@ -86,7 +86,7 @@ jobs:
               raise SystemExit("ERROR: incomplete fixture incorrectly passed full-history audit")
           print("PASS: 20-row fixture correctly rejected as full-history archive")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: v6-three-view-fixture-audit
           path: v6-three-view-audit.json
@@ -143,7 +143,7 @@ jobs:
           Path("of-lgbm-sqlite-import-report.json").write_text(json.dumps(result,indent=2)+"\n")
           print(json.dumps(result,indent=2))
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: of-lgbm-power-research-sqlite
           path: |
@@ -208,7 +208,7 @@ jobs:
           assert 1<=w["outcomes"][0]["second_pick"]<=8
           print("PASS: SQLite -> CSV -> chronological OpenFE+LightGBM -> 8-pool exact selection -> one historical holdout")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: of-lgbm-power-sqlite-model-e2e

@@ -18,10 +18,10 @@ jobs:
     timeout-minutes: 15
     if: github.ref == 'refs/heads/data/of-lgbm-restore-canonical-power-dates-20261124'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: true
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Download original-date and independently verified-date evidence
@@ -67,7 +67,7 @@ jobs:
           git push origin HEAD:data/of-lgbm-restore-canonical-power-dates-20261124
       - name: Upload complete restoration review evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: of-lgbm-power-canonical-dates-restoration-report
           path: |

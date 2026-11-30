@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from of_lgbm_official_zip_date_audit import fetch_live_dates
 
-CANON = Path("verification/of_lgbm_data/power_history_archive.csv")
+CANON = Path("verification/of_lgbm_data/power_history_archive_undated_legacy.csv")
 PRIOR = Path("downloaded-official-stage/DATE_AUDIT.json")
 OUT = Path("independent-official-audit.json")
 CSV_REF = "84b26e6fbdf740dae94ce5105eb4c463c3dde14ae1f5bd5469b4801f753483de"

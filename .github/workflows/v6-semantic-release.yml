@@ -23,12 +23,12 @@ jobs:
         run: |
           MAIN_SHA="$(gh api repos/${{ github.repository }}/git/ref/heads/main --jq '.object.sha')"
           test "$MAIN_SHA" = "$VERIFIED_SHA" || { echo "main moved since E2E; skip release"; exit 1; }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Install pinned release toolchain
