@@ -4,6 +4,9 @@ on:
     branches: ['feature/limix-1016-three-lottery']
     paths:
       - '.github/workflows/limix-real-history-e2e.yml'
+      - 'verification/limix_probability_bridge.py'
+      - 'verification/limix_three_lottery_runner.py'
+      - 'verification/test_limix_probability_bridge.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,12 +47,15 @@ jobs:
           curl --fail --location --retry 3 --output LimiX-2-1016.ckpt https://huggingface.co/stable-ai/LimiX-2-1016/resolve/main/LimiX-2-1016.ckpt
           echo '7522fdeefeb02a84efc5e87e30c6c906d26bdd08a8b5fed4f86867faabf94d4b  LimiX-2-1016.ckpt' | sha256sum -c -
       - name: Audit and execute complete available history
+        timeout-minutes: 105
         env:
           GAME: ${{ matrix.game }}
           FILE: ${{ matrix.file }}
         run: |
           set -o pipefail
           mkdir -p evidence
+          echo "Starting ${GAME} full-history verification at $(date -u +%FT%TZ)"
+          git rev-parse HEAD | tee evidence/commit.txt
           CSV="verification/of_lgbm_data/integrated_20261129/$FILE"
           python verification/of_lgbm_real_history_gate.py --game "$GAME" --csv "$CSV" --output evidence/data-audit.json
           CONFIG=$(python -c "import pathlib, ldm_limix; print(pathlib.Path(ldm_limix.__file__).parent / 'config' / 'cls_default_noretrieval_v2.json')")
