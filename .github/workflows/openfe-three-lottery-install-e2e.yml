@@ -31,10 +31,12 @@ jobs:
         run: |
           python - <<'PY'
           from importlib.metadata import version
-          import openfe, lightgbm, numpy, pandas, scipy, matplotlib, pyarrow
+          import openfe, lightgbm, numpy, pandas, scipy, matplotlib
           from openfe import OpenFE
           assert version("openfe") == "0.0.12"
           assert callable(OpenFE)
+          from importlib.util import find_spec
+          assert find_spec('pyarrow') is None, 'PyArrow must not be installed in the three-lottery runtime'
           print("PASS: OpenFE and LightGBM CPU dependencies")
           PY
       - name: Run OF-LGBM integration unit tests
