@@ -21,7 +21,7 @@ class TestIsingProduction(unittest.TestCase):
         self.assertEqual(layer["pool"], result["candidate_pool"])
         self.assertEqual(result["first_zone"], result["exact_optimization_layer"]["exact_selection"])
         self.assertFalse(layer["nvidia_native_solver_executed"])
-        self.assertNotIn("rocq_runtime_proof", layer)
+        self.assertEqual(layer["backend"], "python-cpu-qubo-reference")
 
     def test_fail_closed_when_qubo_reference_is_inconsistent(self):
         # Exercise the production fail-closed branch: a corrupted/inconsistent
