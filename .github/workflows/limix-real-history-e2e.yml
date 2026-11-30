@@ -33,8 +33,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install CPU PyTorch
+        run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Install integrated dependencies
         run: python -m pip install ldm-limix==2.0.0 huggingface_hub -r verification/openfepp_v3_requirements.txt
+      - name: Verify CPU runtime
+        run: python -c "import torch, sqlite3; assert torch.version.cuda is None; print(torch.__version__, sqlite3.sqlite_version)"
       - name: Download and verify checkpoint
         run: |
           curl --fail --location --retry 3 --output LimiX-2-1016.ckpt https://huggingface.co/stable-ai/LimiX-2-1016/resolve/main/LimiX-2-1016.ckpt
