@@ -14,6 +14,7 @@ on:
       - 'verification/openfepp_v3*'
       - 'verification/sqlite_three_games.py'
   workflow_dispatch:
+# Fresh post-merge installation and research E2E.
 permissions:
   contents: read
 jobs:
