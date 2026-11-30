@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Retrieve pinned historical Actions artifact
@@ -47,7 +47,7 @@ jobs:
           print("PASS: quarantine staged only; no official authentication asserted")
           PY
       - name: Publish quarantine artifact for manual review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: of-lgbm-dated-power-1964-QUARANTINE
           path: power-dated-QUARANTINE/
