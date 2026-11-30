@@ -135,7 +135,7 @@ jobs:
           (output/"DATE_AUDIT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps({"dated_rows":expected_count,"missing_dates":0,"staged_only":True},ensure_ascii=False))
           PY
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: of-lgbm-official-power-date-stage

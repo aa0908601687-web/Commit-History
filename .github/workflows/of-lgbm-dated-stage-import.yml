@@ -47,7 +47,7 @@ jobs:
           print("PASS: quarantine staged only; no official authentication asserted")
           PY
       - name: Publish quarantine artifact for manual review
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: of-lgbm-dated-power-1964-QUARANTINE
           path: power-dated-QUARANTINE/
