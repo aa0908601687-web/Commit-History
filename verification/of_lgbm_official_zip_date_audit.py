@@ -132,14 +132,24 @@ def audit(archive_dir, current_archive, output):
     # API number zones to match before accepting a live draw date.
     missing_before_live = sorted(set(expected) - set(dates), key=int)
     live_source = None
+    live_sources = []
     if missing_before_live:
         taiwan_now = datetime.now(timezone(timedelta(hours=8)))
         month = taiwan_now.strftime("%Y-%m")
-        live, live_source = fetch_live_dates(month, expected)
-        for draw_id, draw_date in live.items():
-            if draw_id in dates and dates[draw_id] != draw_date:
-                raise ValueError(f"{draw_id}: official ZIP / API date conflict")
-            dates[draw_id] = draw_date
+        previous_month = (taiwan_now.date().replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+        # Annual archives may lag across a month boundary. Resolve missing IDs
+        # from the previous month first; query current month only if needed.
+        live_sources = []
+        for requested_month in (previous_month, month):
+            if not (set(expected) - set(dates)):
+                break
+            live, source = fetch_live_dates(requested_month, expected)
+            live_sources.append(source)
+            for draw_id, draw_date in live.items():
+                if draw_id in dates and dates[draw_id] != draw_date:
+                    raise ValueError(f"{draw_id}: official ZIP / API date conflict")
+                dates[draw_id] = draw_date
+        live_source = live_sources[-1]
     ordered = sorted(expected, key=int)
     last_date = None
     for draw_id in ordered:
@@ -160,6 +170,7 @@ def audit(archive_dir, current_archive, output):
         "last_draw_id":ordered[-1],
         "annual_sources":sources,
         "live_api_source":live_source,
+        "live_api_sources":live_sources,
         "missing_before_live_api":missing_before_live,
         "all_canonical_dates_present":not missing,
         "provenance_independently_authenticated":False,
