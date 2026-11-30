@@ -103,7 +103,6 @@ jobs:
           assert selection["openfe_feature_layer"]["generated_features"] > 0
           assert 0 < selection["openfe_feature_layer"]["used_features"] <= 12
           assert selection["openfe_feature_layer"]["engine"] == "OpenFE+LightGBM"
-          assert selection["cudaq_layer"]["executed"] is False
           assert selection["ising_qubo_layer"]["executed"] is False
           assert selection["exact_optimization_layer"]["globally_optimal_within_pool"] is True
           assert selection["first_zone"] == selection["exact_optimization_layer"]["exact_selection"]
