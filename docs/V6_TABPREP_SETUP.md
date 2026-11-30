@@ -15,7 +15,7 @@ python WP-OS-Git-MAX/v6_exact_e2e.py \
   --output v6-tabprep-experiment.json
 ```
 
-This is an **isolated alternative**: `--tabprep-three-views` cannot combine with `--openfe-three-views`, `--openfe`  in the first experiment. The OpenFE/LightGBM pipeline remains the primary scoring path. This workflow's historical filename remains for backward compatibility, and is **not** proof that non-variational CUDA-Q is removed.
+This is an **isolated alternative**: `--tabprep-three-views` cannot combine with `--openfe-three-views`, `--openfe`  in the first experiment. The OpenFE/LightGBM pipeline remains the primary scoring path.
 
 ## Validation and safety
 - Source generation and `fit_transform` use only completed historical draws before each training target, with only the preceding 5/10 draws used for feature calculations.
