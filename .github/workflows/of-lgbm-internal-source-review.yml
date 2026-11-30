@@ -19,8 +19,8 @@ jobs:
   review:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Check all scoped source evidence and fixed dataset hash
@@ -38,7 +38,7 @@ jobs:
           print('PASS: only internal research snapshot approval; official production blocked')
           PY
       - name: Upload internal research review report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: of-lgbm-internal-research-source-review
           path: |
