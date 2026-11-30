@@ -2,8 +2,8 @@
 """Opt-in V6 OpenFE research: repeat/co-occurrence features and honest prequential evaluation.
 
 Research-only. No changes to the production selector, feature weights or deployment.
-Every predictive feature uses at most the 10 completed draws preceding the target.
-Longer history is used ONLY for earlier, causal training anchors / evaluation.
+Base features use 10, 20 and all completed draws preceding the target.
+Repeat and co-occurrence research features retain their short 5/10-draw windows.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ if str(CORE_DIR) not in sys.path:
     sys.path.insert(0, str(CORE_DIR))
 
 MODES = ('base', 'repeat', 'cooccur', 'all')
-VIEWS = {'latest_5': 5, 'latest_10': 10, 'full_archive': None}
+VIEWS = {'latest_10': 10, 'latest_20': 20, 'full_archive': None}
 
 
 def _draws(history: list, limit: int) -> list[set[int]]:
@@ -200,7 +200,9 @@ def walk_forward(rows: list, *, draws: int = 20, modes: tuple[str, ...] = MODES,
         'evaluation': 'prequential: fit before target, then compare with revealed target',
         'last_evaluated_draw': rows[-1][0],
         'first_evaluated_draw': rows[-draws][0],
-        'training_features_max_completed_draws': 10,
+        'training_features_max_completed_draws': None,
+        'base_feature_views': [10, 20, 'full_archive'],
+        'repeat_cooccur_windows': [5, 10],
         'fair_draw_uniform_brier': sum(uniform) / len(uniform),
         'feature_selection': 'holdout paired Brier + Bonferroni-corrected sign test + two-half stability',
         'production_selector_unchanged': True,
@@ -225,7 +227,7 @@ def main() -> None:
     else:
         result = {
             'mode': 'features_only', 'last_known_draw': rows[-1][0],
-            'feature_window': [5, 10], 'production_selector_unchanged': True,
+            'feature_window': [10, 20, 'full_archive'], 'production_selector_unchanged': True,
             'example': features(rows, 1, view_limit=None, mode='all'),
             'warning': 'no model trained and no walk-forward evaluation was run',
         }
