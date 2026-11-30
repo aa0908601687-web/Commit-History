@@ -75,7 +75,6 @@ jobs:
               'predictive_advantage_verified':False,
               'exact_executed':False,
               'nvidia_gpu_executed':False,
-              'cudaq_executed':False
           }
           Path('v6-tabprep-three-view-evidence.json').write_text(json.dumps(evidence,indent=2))
           print('SUCCESS: real TabPrep train + three-view inference + 28 exact candidates')
