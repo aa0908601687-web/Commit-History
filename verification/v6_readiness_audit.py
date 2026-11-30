@@ -61,8 +61,10 @@ def reference_scores(history, mode):
         raise ValueError('invalid mode or insufficient prior draws')
     out = {}
     for n in range(1, FIRST_SIZE + 1):
-        f = features(history, n, view_limit=None, mode=mode)
-        p = .30 * FAIR_MARGINAL + .45 * (f['freq_5'] / 5) + .25 * (f['freq_10'] / 10)
+        # Keep this fixed reference independent of the learned three-view model.
+        f = features(history[-10:], n, view_limit=10, mode=mode)
+        freq_5 = sum(n in draw[1] for draw in history[-5:])
+        p = .30 * FAIR_MARGINAL + .45 * (freq_5 / 5) + .25 * (f['freq_10'] / 10)
         if mode in ('repeat', 'all'):
             p += .008 * f['repeat_last'] + .004 * f['repeat_streak_2']
         if mode in ('cooccur', 'all'):

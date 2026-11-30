@@ -19,4 +19,4 @@ The live official API probe remains read-only and does not persist predictions o
 
 ## Acceptance criteria
 
-For the revised PR head, independently check: coverage, full suite, official API read-only probe, three-model cutoff/parity, local non-variational CUDA-Q comparison, and artifacts. Mark any missing/failed validation explicitly and do not claim production readiness from unit coverage alone.
+For the revised PR head, independently check: coverage, full suite, official API read-only probe, three-model cutoff/parity, and artifacts. Mark any missing/failed validation explicitly and do not claim production readiness from unit coverage alone.

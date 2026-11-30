@@ -33,13 +33,10 @@ def audit(payload):
     verified = check_solver_output(bits, scores)
     if not verified["optimal"] or result["combinations_checked"] != 28:
         raise ValueError("Ising reference failed")
-    cuda = payload["cudaq_layer"]
-    if not (cuda["executed"] and cuda["backend"] == "qpp-cpu" and not cuda["real_qpu_connected"]):
-        raise ValueError("mandatory local CUDA-Q missing")
     return {"status":"PASS", "pool":pool, "ising_selected":chosen,
             "exact_score":existing["exact_score"], "ising_energy":result["energy"],
-            "combinations_checked":28, "cudaq_executed":True,
-            "nvidia_native_solver_executed":False, "rocq_proof_verified":False,
+            "combinations_checked":28,
+            "nvidia_native_solver_executed":False,
             "production_unchanged":True, "predictive_advantage_verified":False}
 
 if __name__ == "__main__":

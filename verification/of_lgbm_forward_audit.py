@@ -2,7 +2,7 @@
 """Independent OF-LGBM historical CSV audit and strict prequential ML holdout.
 
 Each test draw is predicted using only earlier completed draws, with actual
-OpenFE+LightGBM fitting in all three views. No V6, QAOA, CUDA-Q, or QUBO imports.
+OpenFE+LightGBM fitting in all three views. No V6, retired optimizers imports.
 Official-source attestation and prediction advantage are NOT asserted.
 """
 from __future__ import annotations

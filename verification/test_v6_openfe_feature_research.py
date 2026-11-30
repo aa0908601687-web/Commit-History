@@ -33,14 +33,24 @@ class V6OpenFEFeatureResearchTests(unittest.TestCase):
         self.assertIn('repeat_last', lab.features(rows, 1, view_limit=5, mode='all'))
         self.assertIn('pair_peak_5', lab.features(rows, 1, view_limit=10, mode='all'))
 
-    def test_strict_last_10_feature_limit(self):
-        rows = sample_rows(30)
+    def test_three_view_causal_feature_boundaries(self):
+        rows = sample_rows(130)
+        prefix, recent = rows[:-30], rows[-30:]
+        self.assertEqual(tuple(lab.VIEWS.values()), (10, 20, None))
         for mode in lab.MODES:
             for n in (1, 20, 38):
-                a = lab.features(rows, n, view_limit=None, mode=mode)
-                # Prepend arbitrarily many older draws: all current features must stay invariant.
-                b = lab.features(sample_rows(100) + rows, n, view_limit=None, mode=mode)
-                self.assertEqual(a, b)
+                for limit in (10, 20):
+                    self.assertEqual(lab.features(recent, n, view_limit=limit, mode=mode),
+                                     lab.features(prefix + recent, n, view_limit=limit, mode=mode))
+                a = lab.features(recent, n, view_limit=None, mode=mode)
+                b = lab.features(prefix + recent, n, view_limit=None, mode=mode)
+                self.assertEqual(a['view_rows'], 30.0)
+                self.assertEqual(b['view_rows'], 130.0)
+                self.assertEqual(a['freq_10'], b['freq_10'])
+                self.assertEqual(a['freq_20'], b['freq_20'])
+                for key in a:
+                    if key.startswith(('repeat_', 'pair_', 'triple_')):
+                        self.assertEqual(a[key], b[key])
 
     def test_repeat_features_are_actual_transitions(self):
         rows = sample_rows(10)

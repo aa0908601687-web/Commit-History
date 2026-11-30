@@ -4,7 +4,7 @@ This change adds **read-only engineering evidence**, not an automatic predictor 
 
 ## What is actually exercised
 
-1. **Existing unified CPU end-to-end** (`.github/workflows/v6-of3q-unified-e2e.yml`) runs the actual OpenFE + LightGBM three-view model, optional CUDA-Q local CPU simulator, Ising/QUBO CPU reference and 8-choose-6 exact search, plus separate offline Rocq / structured-data checks. Its exit status and artifacts must be verified on the **specific latest main SHA**.
+1. **Existing unified CPU end-to-end** (`.github/workflows/v6-of3q-unified-e2e.yml`) runs the actual OpenFE + LightGBM three-view model, 8-choose-6 exact search. Its exit status and artifacts must be verified on the **specific latest main SHA**.
 2. **Research machine-learning smoke test** (`.github/workflows/v6-readiness-validation.yml`) performs **one** genuine train-before-reveal OpenFE + LightGBM holdout comparison of the baseline and expanded features. One draw is NOT evidence of predictive superiority.
 3. **Causal 100/200/500 feature-only reference** (`verification/v6_readiness_audit.py`) scans only the ten most recently completed draws for each target. It runs a fixed, lightweight, reproducible **CPU formula, not OpenFE retraining**, against fair exact combinatorial probabilities, seeded uniform-random tickets and a fixed ticket. The formula's weights are fixed before the holdout; no holdout tuning or automatic production promotion takes place.
 4. **Historical CSV validation** checks columns, 38/6+8/1 limits, duplicate draws, number uniqueness, monotonically increasing draw IDs, completeness of parseable records and SHA-256 integrity. This CSV **has no date column**. Neither official second-source parity nor draw-calendar completeness is presently proven.
@@ -13,8 +13,8 @@ This change adds **read-only engineering evidence**, not an automatic predictor 
 ## Explicit exclusions / missing evidence
 
 - No physical QPU or paid/cloud hardware dependency. Retired optimizer and retired ML backends stay excluded.
-- No authorized live external model inference or deployed interactive prediction service has been confirmed; the Nemotron extraction check in the older workflow is **offline**.
-- Rocq candidate-invariant compilation is **not** a proof of the Python model's numerical correctness or that future lottery outcomes can be forecast.
+- No authorized live external model inference or deployed interactive prediction service has been confirmed.
+- Passing invariant checks is **not** a proof of the Python model's numerical correctness or that future lottery outcomes can be forecast.
 - The lightweight reference 100/200/500 is **not equivalent** to a full model retraining walk-forward. A full 100/200/500 OpenFE refit remains unverified; run it only with a practical resource budget and separate leakage-controlled scoring before claiming that milestone.
 - Site snapshots may experience GitHub API 403 errors. Successful direct connected GitHub read calls are independent evidence but do not repair the Site service permissions.
 

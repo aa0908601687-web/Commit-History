@@ -157,10 +157,20 @@ def main():
     # Annual files update monthly. Add the live current-month endpoint so the
     # archive also contains draws after the latest annual-file refresh.
     month = now.strftime("%Y-%m")
-    try:
-        live_rows = fetch(month)
-    except Exception as exc:
-        raise RuntimeError(f"Official current month {month} inaccessible: {exc}. No data changed.")
+    previous_month = (now.date().replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
+    live_months = [previous_month, month]
+    live_rows = []
+    for requested_month in live_months:
+        try:
+            live_rows.extend(fetch(requested_month))
+        except ValueError as exc:
+            # A valid empty response at the start of a new month can precede
+            # its first scheduled draw. Only this exact case is tolerated.
+            if requested_month == month and now.day == 1 and now.hour < 20 and str(exc) == "No official draws returned":
+                continue
+            raise RuntimeError(f"Official current month check {requested_month} inaccessible: {exc}. No data changed.") from exc
+        except Exception as exc:
+            raise RuntimeError(f"Official current month check {requested_month} inaccessible: {exc}. No data changed.") from exc
     for row in live_rows:
         if row[0] in official and official[row[0]] != row:
             raise ValueError(f"Annual/live conflict for official draw {row[0]}")
@@ -192,6 +202,7 @@ def main():
         "source": "Taiwan Lottery official annual ZIP archives + current-month API",
         "annual_archives": sources,
         "live_month": month,
+        "live_months_checked": live_months,
         "draw_count": len(full),
         "first_draw": full[0][0],
         "last_draw": full[-1][0],

@@ -54,15 +54,15 @@ class V6ValidationTests(unittest.TestCase):
             self.assertNotIn("jupiter_nvidia_connected", layer)
             self.assertNotIn("meaning", layer)
 
-    def test_retired_backend_is_rejected(self):
+    def test_exact_search_has_no_optional_backend_parameter(self):
+        import inspect
         tmp, path = self.make_csv()
         with tmp:
-            for flags in ({"use_cudaq": True}, {"require_cudaq": True}):
-                with self.subTest(flags=flags):
-                    with self.assertRaisesRegex(ValueError, "Retired backend"):
-                        v6.run(path, **flags)
+            self.assertEqual(set(inspect.signature(v6.run).parameters), {
+                "path", "use_openfe", "openfe_weight", "openfe_three_views",
+                "high_fidelity_verify", "ising_qubo_check", "tabprep_three_views", "ortools_check"})
             result = v6.run(path)
-            self.assertFalse(result["cudaq_layer"]["executed"])
+            self.assertEqual(result["exact_optimization_layer"]["searched_combinations"], 28)
 
     def test_main_in_process_for_coverage(self):
         tmp, path = self.make_csv()
