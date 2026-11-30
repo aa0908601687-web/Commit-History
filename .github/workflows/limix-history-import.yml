@@ -1,0 +1,47 @@
+name: LimiX three-game historical data intake
+on:
+  push:
+    branches: ['feature/limix-1016-three-lottery']
+    paths:
+      - '.github/workflows/limix-history-import.yml'
+      - 'verification/of_lgbm_data/integrated_20261129/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  history-import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Import and validate all three existing CSV snapshots
+        run: |
+          PYTHONPATH=verification python - <<'PY'
+          import json, csv, pathlib
+          from of_lgbm_real_history_gate import audit_csv
+          root = pathlib.Path('verification/of_lgbm_data/integrated_20261129')
+          files = {'power':'power_history_archive.csv', 'lotto':'lotto_history_mirror.csv', '539':'539_history_mirror.csv'}
+          out = pathlib.Path('limix-history-intake')
+          out.mkdir(exist_ok=True)
+          report = {}
+          for game, filename in files.items():
+              source = root / filename
+              result = audit_csv(source, game, min_rows=32)
+              with source.open(encoding='utf-8-sig', newline='') as f:
+                  rows = list(csv.DictReader(f))
+              assert len(rows) == result['rows']
+              assert len(rows[-10:]) == 10 and len(rows[-20:]) == 20
+              assert rows[-1]['draw_date'] == result['last_date']
+              (out / filename).write_bytes(source.read_bytes())
+              assert audit_csv(out / filename, game, min_rows=32)['sha256'] == result['sha256']
+              report[game] = {**result, 'feature_windows': [10,20,'all_available_history'], 'source': str(source), 'official_provenance_verified': False, 'model_inference_executed': False}
+              print(game, result['rows'], result['last_id'], result['last_date'], flush=True)
+          (out / 'report.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: limix-three-game-history-intake
+          path: limix-history-intake/
