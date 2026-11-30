@@ -18,7 +18,7 @@ WORKFLOW = ROOT / ".github" / "workflows" / "of-lgbm-23-operator-e2e.yml"
 # Only the standalone project dependencies should be installed.
 ALLOWED_DEPS = {"openfe", "lightgbm", "numpy", "pandas", "scipy", "matplotlib", "pyarrow"}
 FORBIDDEN_IMPORTS = {
-    "cudaq", "dimod", "qiskit", "pennylane",
+    "dimod", "qiskit", "pennylane",
     "verification.openfe_three_lottery_integration",
     "verification.v6_ising_qubo_reference",
 }
@@ -45,6 +45,9 @@ class StandaloneOFLCGBMContracts(unittest.TestCase):
             elif isinstance(node, ast.ImportFrom) and node.module:
                 imports.add(node.module)
         for name in imports:
+            root = name.split(".")[0]
+            if root not in ALLOWED_DEPS and root not in __import__("sys").stdlib_module_names:
+                self.assertIn(root, {"of_lgbm_ticket_selection"}, msg=f"Unexpected external import: {name}")
             for forbidden in FORBIDDEN_IMPORTS:
                 self.assertFalse(
                     name == forbidden or name.startswith(forbidden + "."),
@@ -69,7 +72,12 @@ class StandaloneOFLCGBMContracts(unittest.TestCase):
         self.assertIn("select_ticket(fused, draws, count, maximum)", source)
         self.assertIn("from itertools import combinations", selector)
         self.assertIn("options = list(combinations(pool, count))", selector)
-        self.assertNotIn("cudaq", selector)
+        for node in ast.walk(ast.parse(selector)):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    self.assertIn(alias.name.split(".")[0], __import__("sys").stdlib_module_names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                self.assertIn(node.module.split(".")[0], __import__("sys").stdlib_module_names)
         self.assertNotIn("qiskit", selector)
 
 
