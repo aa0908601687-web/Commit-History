@@ -1,0 +1,20 @@
+name: PyTorch CPU installation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pytorch-cpu-install.yml'
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU PyTorch
+        run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Verify CPU inference
+        run: python -c "import torch; print(torch.__version__); assert torch.version.cuda is None; assert torch.tensor([1.,2.]).sum().item() == 3"
