@@ -216,9 +216,37 @@ def audit_and_score(train, labels, current, maximum, view):
     return scores,{**audit,"chronological_train_anchors":split_anchors,"chronological_validation_anchors":n_anchors-split_anchors}
 
 
-def run(game, csv_path=None):
+def read_sqlite_history(csv_path, game, db_path):
+    """Audit authoritative CSV, then consume only the matching SQLite snapshot."""
+    from sqlite_three_games import connect, dataframe, load_csv
+    expected, digest = load_csv(csv_path, game)
+    audit_csv(csv_path, game, min_rows=25)
+    db = connect(db_path)
+    try:
+        meta = db.execute("SELECT sha256,row_count FROM sources WHERE game=?", (game,)).fetchone()
+        if meta != (digest, len(expected)):
+            raise ValueError("SQLite source digest/count mismatch")
+        from sqlite_three_games import history
+        if history(db, game) != expected:
+            raise ValueError("SQLite history differs from audited source")
+        frame = dataframe(db, game)
+        for n in (10,20):
+            if not dataframe(db, game, n).reset_index(drop=True).equals(frame.tail(n).reset_index(drop=True)):
+                raise ValueError("SQLite view mismatch")
+        draws = [tuple(map(int, v.split())) for v in frame["first"]]
+        second = frame["second"].astype(int).tolist() if game == "power" else []
+        return draws, second, str(frame.iloc[-1]["draw_id"]).lstrip("0")
+    finally:
+        db.close()
+
+
+def run(game, csv_path=None, db_path=None):
     maximum, count, second_max = CONFIGS[game]
-    if csv_path:
+    if db_path:
+        if not csv_path:
+            raise ValueError("SQLite mode requires authoritative CSV for verification")
+        draws, second, cutoff = read_sqlite_history(csv_path, game, db_path)
+    elif csv_path:
         draws, second, cutoff = read_real_csv(csv_path, game)
     else:
         rng = random.Random(20261115 + maximum)
@@ -253,7 +281,8 @@ def run(game, csv_path=None):
         "selection_audit": selection_audit,
         "history_draws": len(draws), "data_cutoff": cutoff,
         "feature_window_lengths": [10, 20], "full_archive_training_anchors": len(draws) - 20,
-        "history_source": "repository CSV; official external verification pending" if csv_path else "deterministic synthetic fixture",
+        "history_source": "SQLite audited against repository CSV; official external verification pending" if db_path else ("repository CSV; official external verification pending" if csv_path else "deterministic synthetic fixture"),
+        "sqlite_history_used": bool(db_path),
         "synthetic_data": not bool(csv_path),
         "official_data_verified": False,
         "out_of_sample_predictive_advantage_verified": False,
@@ -273,9 +302,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--game", choices=tuple(CONFIGS), default="power")
     p.add_argument("--csv", help="chronological verified-format historical lottery CSV")
+    p.add_argument("--sqlite-db", help="verified SQLite snapshot; requires --csv")
     p.add_argument("--output", help="write JSON evidence to disk")
     args = p.parse_args()
-    result = run(args.game, args.csv)
+    result = run(args.game, args.csv, args.sqlite_db)
     payload = json.dumps(result, ensure_ascii=False, sort_keys=True)
     if args.output:
         Path(args.output).write_text(payload + "\n", encoding="utf-8")
