@@ -115,6 +115,24 @@ class BackfillCoverageAdditions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Conflicting official annual"):
             self.module.parse_annual_zip(2008, self.zipped(data))
 
+    def test_month_boundary_checks_previous_month_and_accepts_only_valid_empty_current(self):
+        import datetime as dt
+        one = [(f"{i:09d}", [1, 2, 3, 4, 5, 6], 1) for i in range(1, 1501)]
+        now = dt.datetime(2026, 12, 1, 0, 10, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(self.module, "ROOT", Path(tmp)), \
+                 mock.patch.object(self.module, "FIRST_YEAR", 2026), \
+                 mock.patch.object(self.module.dt, "datetime") as clock, \
+                 mock.patch.object(self.module, "existing", return_value=[]), \
+                 mock.patch.object(self.module, "annual_download", return_value=("official", b"data")), \
+                 mock.patch.object(self.module, "parse_annual_zip", return_value=one), \
+                 mock.patch.object(self.module.time, "sleep"), \
+                 mock.patch.object(self.module, "fetch", side_effect=[[], ValueError("No official draws returned")]) as fetch:
+                clock.now.return_value = now
+                self.module.main()
+                self.assertEqual(fetch.call_args_list, [mock.call("2026-11"), mock.call("2026-12")])
+                self.assertTrue((Path(tmp) / "historical_archive.csv").exists())
+
     def test_main_rejects_annual_retrieval_failures_without_writes(self):
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.object(self.module, "ROOT", Path(tmp)), \
