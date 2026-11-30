@@ -8,8 +8,6 @@ import numpy as np
 import pandas as pd
 from openfe import OpenFE, transform
 from lightgbm import LGBMClassifier
-import dimod
-import cudaq
 
 CONFIGS = {"power": (38, 6, 8), "lotto": (49, 6, None), "539": (39, 5, None)}
 
@@ -76,32 +74,16 @@ def run(kind):
     assert np.allclose(scores,0.35*by_view["latest_5"]+0.35*by_view["latest_10"]+0.30*by_view["full_archive"])
     assert len(scores)==maximum and np.isfinite(scores).all()
     pool = sorted(range(1,maximum+1),key=lambda n:(-scores[n-1],n))[:8]
-    # Exact enumerated optimum under linear QUBO objective and fixed cardinality.
+    # Exact enumerated optimum under linear score objective and fixed cardinality.
     candidates = list(combinations(pool,count))
     exact = max(candidates,key=lambda c:(sum(float(scores[n-1]) for n in c),tuple(-n for n in c)))
-    # QUBO solver on the same 8-bit candidate pool; cardinality penalty.
-    penalty=10.0
-    Q={}
-    for i,n in enumerate(pool):
-        Q[(i,i)] = -float(scores[n-1]) + penalty*(1-2*count)
-        for j in range(i+1,len(pool)):
-            Q[(i,j)] = 2*penalty
-    best = dimod.ExactSolver().sample_qubo(Q).first.sample
-    qubo_choice=tuple(sorted(pool[i] for i in range(8) if best[i]))
-    assert len(qubo_choice)==count
-    assert abs(sum(scores[n-1] for n in qubo_choice)-sum(scores[n-1] for n in exact))<1e-8
-    cudaq.set_target("qpp-cpu")
-    kernel=cudaq.make_kernel()
-    q=kernel.qalloc()
-    kernel.h(q)
-    counts=cudaq.sample(kernel,shots_count=32)
-    assert sum(counts.values())==32
+    assert len(candidates) == (28 if count == 6 else 56)
+    assert all(sum(scores[n-1] for n in exact) >= sum(scores[n-1] for n in candidate) - 1e-12 for candidate in candidates)
     output={"game":kind,"first_zone":sorted(exact),"second_zone":1 if second_max else None,
             "history_source":"deterministic synthetic fixture","history_draws":len(draws),
             "three_view_weights":weights,"view_anchor_counts":anchor_counts,
             "view_feature_counts":feature_counts,"three_view_fusion_executed":True,
-            "lightgbm_trained":True,"qubo_exact_agreement":True,
-            "cudaq_cpu_executed":True,"cudaq_used_for_selection":False,
+            "lightgbm_trained":True,"exact_optimality_verified":True,
             "exact_candidates":len(candidates),"official_data_verified":False}
     assert len(output["first_zone"])==count
     assert all(1<=n<=maximum for n in output["first_zone"])
