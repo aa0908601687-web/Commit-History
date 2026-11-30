@@ -11,7 +11,7 @@
     {
       "label": "V6: Core Python syntax check",
       "type": "shell",
-      "command": "python -m py_compile WP-OS-Git-MAX/v6_exact_search.py WP-OS-Git-MAX/v6_cudaq_backend.py",
+      "command": "python -m py_compile WP-OS-Git-MAX/v6_exact_search.py WP-OS-Git-MAX/v6_openfe_bridge.py",
       "problemMatcher": [],
       "group": "test"
     },
