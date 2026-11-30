@@ -43,10 +43,7 @@ def complete_result(path,rows,scores,feature_layer,high_fidelity_verify=False,us
     best = (exact_score, tuple(exact_numbers))
     cudaq_layer={"enabled":False,"executed":False,"qpu":False}
     if use_cudaq or require_cudaq:
-        from v6_cudaq_backend import select_six
-        cudaq_selected,cudaq_layer=select_six(pool,scores,required=require_cudaq)
-        if cudaq_selected is not None:
-            best=(sum(scores[n] for n in cudaq_selected),tuple(cudaq_selected))
+        raise ValueError("Retired backend is no longer supported")
     from v6_exact_search import compare_selection
     optimization_layer=compare_selection(pool,scores,best[1])
     best=(optimization_layer["exact_score"],tuple(optimization_layer["exact_selection"]))
@@ -72,7 +69,6 @@ def complete_result(path,rows,scores,feature_layer,high_fidelity_verify=False,us
                      "same_optimal_score":True,
                      "same_selection":sorted(chosen)==sorted(optimization_layer["exact_selection"]),
                      "nvidia_native_solver_executed":False,
-                     "rocq_runtime_proof":False,
                      "predictive_advantage_verified":False}
     ortools_layer={"enabled":False,"executed":False}
     if ortools_check:
