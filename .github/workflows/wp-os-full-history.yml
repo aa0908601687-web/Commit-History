@@ -34,7 +34,7 @@ jobs:
             --output "annual-archives/${{ matrix.year }}.zip" \
             "https://cdn.taiwanlottery.com.tw/app/FilesForDownload/Download/LottoResult/${{ matrix.year }}.zip"
           unzip -t "annual-archives/${{ matrix.year }}.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: official-annual-${{ matrix.year }}
           path: annual-archives/${{ matrix.year }}.zip
@@ -46,14 +46,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: true
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Collect official annual ZIPs
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           pattern: official-annual-*
           path: annual-archives
@@ -74,7 +74,7 @@ jobs:
           fi
       - name: Upload backfill diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: wp-os-full-history-diagnostics
           path: |
@@ -89,7 +89,7 @@ jobs:
             --output power-official-date-coverage.json
       - name: Upload official ZIP date coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: wp-os-official-date-coverage
           path: |
@@ -105,7 +105,7 @@ jobs:
           python -m unittest discover -s WP-OS-Git-MAX -p 'test_evidence_audit.py' -v
           python WP-OS-Git-MAX/evidence_audit.py --csv WP-OS-Git-MAX/historical_archive.csv --backtest-count 100 --output evidence-report.json > /dev/null
       - name: Upload audit report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: wp-os-full-history-evidence
           path: |
