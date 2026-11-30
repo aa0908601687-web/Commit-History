@@ -47,7 +47,7 @@ class StandaloneOFLCGBMContracts(unittest.TestCase):
         for name in imports:
             root = name.split(".")[0]
             if root not in ALLOWED_DEPS and root not in __import__("sys").stdlib_module_names:
-                self.assertIn(root, {"of_lgbm_ticket_selection"}, msg=f"Unexpected external import: {name}")
+                self.assertIn(root, {"of_lgbm_ticket_selection", "of_lgbm_real_history_gate"}, msg=f"Unexpected external import: {name}")
             for forbidden in FORBIDDEN_IMPORTS:
                 self.assertFalse(
                     name == forbidden or name.startswith(forbidden + "."),
