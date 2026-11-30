@@ -1,6 +1,10 @@
 name: OpenFE Three Lottery Installation Diagnostics
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/openfe-three-lottery-install-e2e.yml'
   pull_request:
     paths:
       - '.github/workflows/openfe-three-lottery-install-e2e.yml'
