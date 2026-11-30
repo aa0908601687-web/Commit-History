@@ -149,7 +149,7 @@ def verify(artifact_zip, archive, output_dir):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--archive", type=Path,
-                   default=Path("verification/of_lgbm_data/power_history_archive.csv"))
+                   default=Path("verification/of_lgbm_data/power_history_archive_undated_legacy.csv"))
     p.add_argument("--artifact-zip", type=Path,
                    help="Optional pre-downloaded GitHub artifact ZIP")
     p.add_argument("--artifact-dir", type=Path,
