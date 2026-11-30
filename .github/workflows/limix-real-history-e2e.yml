@@ -36,9 +36,9 @@ jobs:
       - name: Install CPU PyTorch
         run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Install integrated dependencies
-        run: python -m pip install ldm-limix==2.0.0 huggingface_hub -r verification/openfepp_v3_requirements.txt
+        run: python -m pip install ldm-limix==2.0.0 triton huggingface_hub -r verification/openfepp_v3_requirements.txt
       - name: Verify CPU runtime
-        run: python -c "import torch, sqlite3; assert torch.version.cuda is None; print(torch.__version__, sqlite3.sqlite_version)"
+        run: python -c "import torch, sqlite3, triton; from ldm_limix.model.v2_0 import loading; assert torch.version.cuda is None; print(torch.__version__, sqlite3.sqlite_version)"
       - name: Download and verify checkpoint
         run: |
           curl --fail --location --retry 3 --output LimiX-2-1016.ckpt https://huggingface.co/stable-ai/LimiX-2-1016/resolve/main/LimiX-2-1016.ckpt
@@ -48,11 +48,12 @@ jobs:
           GAME: ${{ matrix.game }}
           FILE: ${{ matrix.file }}
         run: |
+          set -o pipefail
           mkdir -p evidence
           CSV="verification/of_lgbm_data/integrated_20261129/$FILE"
           python verification/of_lgbm_real_history_gate.py --game "$GAME" --csv "$CSV" --output evidence/data-audit.json
           CONFIG=$(python -c "import pathlib, ldm_limix; print(pathlib.Path(ldm_limix.__file__).parent / 'config' / 'cls_default_noretrieval_v2.json')")
-          python verification/limix_three_lottery_runner.py --game "$GAME" --csv "$CSV" --checkpoint LimiX-2-1016.ckpt --sha256 7522fdeefeb02a84efc5e87e30c6c906d26bdd08a8b5fed4f86867faabf94d4b --config "$CONFIG" --device cpu | tee evidence/inference.log
+          python verification/limix_three_lottery_runner.py --game "$GAME" --csv "$CSV" --checkpoint LimiX-2-1016.ckpt --sha256 7522fdeefeb02a84efc5e87e30c6c906d26bdd08a8b5fed4f86867faabf94d4b --config "$CONFIG" --device cpu 2>&1 | tee evidence/inference.log
           python - <<'PY'
           import json, pathlib, os
           p=pathlib.Path('evidence')
