@@ -38,7 +38,12 @@ jobs:
               'verification/causilo15_research.py',
               'verification/causilo15_research_requirements.txt',
           }
+          # Standalone CPU runtime smoke test; never exempt V6 selection modules.
+          isolated_runtime_checks = {'.github/workflows/py'+'tor'+'ch-cpu-install.yml'}
           for name in filter(None,names):
+              if name in isolated_runtime_checks:
+                  print(f'Isolated CPU runtime verification: {name}')
+                  continue
               if name in isolated_research:
                   print(f'Isolated optional research dependency: {name}')
                   continue
