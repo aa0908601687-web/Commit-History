@@ -43,7 +43,7 @@ def audit(result):
         raise ValueError("exact-search score inconsistent")
     approx = opt["approximate_selection"]
     if len(approx) != 6 or len(set(approx)) != 6 or not set(approx).issubset(pool):
-        raise ValueError("invalid exact/CUDA-Q approximate selection")
+        raise ValueError("invalid exact/approximate selection")
     approx_score = sum(scores[n] for n in approx)
     if not math.isclose(opt["approximate_score"], approx_score, rel_tol=1e-10, abs_tol=1e-10):
         raise ValueError("approximate score inconsistent")
