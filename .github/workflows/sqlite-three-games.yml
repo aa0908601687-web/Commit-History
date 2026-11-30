@@ -1,0 +1,32 @@
+name: SQLite three-game history verification
+on:
+  pull_request:
+    paths:
+      - 'verification/sqlite_three_games.py'
+      - 'verification/of_lgbm_data/**'
+      - '.github/workflows/sqlite-three-games.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas
+      - run: |
+          python verification/sqlite_three_games.py --source verification/of_lgbm_data/integrated_20261129 --db /tmp/three-games.sqlite
+          python verification/sqlite_three_games.py --source verification/of_lgbm_data/integrated_20261129 --db /tmp/three-games.sqlite
+          PYTHONPATH=verification python - <<'PY'
+          from sqlite_three_games import connect, dataframe, FILES
+          db=connect('/tmp/three-games.sqlite')
+          for game in FILES:
+              full=dataframe(db,game)
+              for n in (10,20):
+                  assert dataframe(db,game,n).reset_index(drop=True).equals(full.tail(n).reset_index(drop=True))
+              print(game, len(full), full.iloc[-1]['draw_id'])
+          db.close()
+          PY
