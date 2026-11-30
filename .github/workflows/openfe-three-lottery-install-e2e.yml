@@ -35,6 +35,7 @@ jobs:
           from openfe import OpenFE
           assert version("openfe") == "0.0.12"
           assert callable(OpenFE)
+          print("PyArrow version:", version("pyarrow"))
           print("PASS: OpenFE and LightGBM CPU dependencies")
           PY
       - name: Run OF-LGBM integration unit tests
