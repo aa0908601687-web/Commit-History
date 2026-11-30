@@ -133,6 +133,25 @@ class BackfillCoverageAdditions(unittest.TestCase):
                 self.assertEqual(fetch.call_args_list, [mock.call("2026-11"), mock.call("2026-12")])
                 self.assertTrue((Path(tmp) / "historical_archive.csv").exists())
 
+    def test_month_boundary_rejects_empty_previous_month_and_invalid_current(self):
+        import datetime as dt
+        now = dt.datetime(2026, 12, 1, 0, 10, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        for responses in ([ValueError("No official draws returned")],
+                          [[], ValueError("Invalid lottery numbers; refusing update")]):
+            with self.subTest(responses=responses), tempfile.TemporaryDirectory() as tmp:
+                with mock.patch.object(self.module, "ROOT", Path(tmp)), \
+                     mock.patch.object(self.module, "FIRST_YEAR", 2026), \
+                     mock.patch.object(self.module.dt, "datetime") as clock, \
+                     mock.patch.object(self.module, "existing", return_value=[]), \
+                     mock.patch.object(self.module, "annual_download", return_value=("official", b"data")), \
+                     mock.patch.object(self.module, "parse_annual_zip", return_value=[]), \
+                     mock.patch.object(self.module.time, "sleep"), \
+                     mock.patch.object(self.module, "fetch", side_effect=responses):
+                    clock.now.return_value = now
+                    with self.assertRaisesRegex(RuntimeError, "No data changed"):
+                        self.module.main()
+                    self.assertFalse(list(Path(tmp).glob("*.csv")))
+
     def test_main_rejects_annual_retrieval_failures_without_writes(self):
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.object(self.module, "ROOT", Path(tmp)), \
