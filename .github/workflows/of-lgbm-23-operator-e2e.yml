@@ -66,12 +66,22 @@ jobs:
         run: |
           set -euo pipefail
           case "$GAME" in
-            power) HIST=verification/of_lgbm_data/power_history_archive.csv ;;
-            lotto) HIST=verification/of_lgbm_data/lotto_history_mirror.csv ;;
-            539) HIST=verification/of_lgbm_data/539_history_mirror.csv ;;
+            power) HIST=verification/of_lgbm_data/integrated_20261201/power_history_archive.csv ;;
+            lotto) HIST=verification/of_lgbm_data/integrated_20261201/lotto_history_mirror.csv ;;
+            539) HIST=verification/of_lgbm_data/integrated_20261201/539_history_mirror.csv ;;
             *) exit 2 ;;
           esac
           python verification/of_lgbm_real_history_gate.py --game "$GAME" --csv "$HIST" --output history-audit.json > history-audit.log
+          python - "$HIST" history-audit.json <<'PY'
+          import json, sys
+          from pathlib import Path
+          csv_path, audit_path = map(Path, sys.argv[1:])
+          record = json.loads((csv_path.parent / "IMPORT.json").read_text())["files"][csv_path.name]
+          audit = json.loads(audit_path.read_text())
+          assert audit["rows"] == record["rows"] and audit["sha256"] == record["sha256"]
+          assert str(audit["last_id"]) == record["added"][-1].split(",")[0]
+          print(csv_path, audit["rows"], audit["last_id"], audit["sha256"])
+          PY
           python verification/of_lgbm_history_completeness.py --output history-completeness.json > history-completeness.log
           python verification/of_lgbm_all_operator_e2e.py --game "$GAME" --csv "$HIST" --output of-lgbm-evidence.json > of-lgbm-run.log
           python - <<'PY'
