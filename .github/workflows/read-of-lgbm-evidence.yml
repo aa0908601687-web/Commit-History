@@ -10,12 +10,20 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v5
-        with:
-          run-id: 46678577842
-          github-token: ${{ github.token }}
-          path: evidence
-          pattern: of-lgbm-standalone-*
+      - name: Fetch the three immutable evidence archives by ID
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for item in power:15504896557 lotto:15505281054 539:15504651583; do
+            game=${item%:*}
+            id=${item#*:}
+            mkdir -p "evidence/$game"
+            curl --fail --silent --show-error --location --retry 2 --max-time 40 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" -o "$id.zip"
+            unzip -q "$id.zip" of-lgbm-evidence.json -d "evidence/$game"
+          done
       - name: Verify evidence and return sealed selections
         run: |
           python - <<'PY'
