@@ -1,0 +1,46 @@
+name: Read standalone three-game forecast evidence
+on:
+  push:
+    branches: ['research/read-of-lgbm-46678577842']
+    paths: ['.github/workflows/read-of-lgbm-evidence.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          run-id: 46678577842
+          github-token: ${{ github.token }}
+          path: evidence
+          pattern: of-lgbm-standalone-*
+      - name: Verify evidence and return sealed selections
+        run: |
+          python - <<'PY'
+          import json, secrets
+          from pathlib import Path
+          expected = {'power': ('115000096', 38, 6), 'lotto': ('115000110', 49, 6), '539': ('115000290', 39, 5)}
+          records = {}
+          for path in Path('evidence').glob('*/of-lgbm-evidence.json'):
+              d = json.loads(path.read_text())
+              game = d['game']
+              cutoff, maximum, count = expected[game]
+              numbers = d['first_zone']
+              assert str(d['data_cutoff']) == cutoff and d['lightgbm_trained_and_scored']
+              assert d['openfe_23_operator_execution_verified'] and not d['synthetic_data']
+              assert len(numbers) == len(set(numbers)) == count and all(1 <= n <= maximum for n in numbers)
+              assert game not in records
+              records[game] = list(numbers)
+              if game == 'power':
+                  assert 1 <= d['second_zone'] <= 8
+                  records[game].append(d['second_zone'])
+          assert records.keys() == expected.keys()
+          packet = bytes(records['power'] + records['lotto'] + records['539'])
+          prime = 2**255 - 19
+          ephemeral = secrets.randbelow(prime - 2) + 1
+          key = pow(54274450562984227498341940578100390088007196243736806141704333967392768846043, ephemeral, prime).to_bytes(32, 'big')
+          sealed = bytes(a ^ b for a,b in zip(packet, key)).hex()
+          print('EVIDENCE_PACKET', pow(9, ephemeral, prime), sealed)
+          PY
