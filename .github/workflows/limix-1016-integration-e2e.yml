@@ -1,0 +1,54 @@
+name: LimiX-2-1016 OpenFE LightGBM integration research E2E
+on:
+  pull_request:
+    paths:
+      - 'verification/limix_1016_integration_e2e.py'
+      - '.github/workflows/limix-1016-integration-e2e.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [power, lotto, '539']
+    env:
+      GAME: ${{ matrix.game }}
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install and prepare causal historical features
+        run: |
+          python -m venv "$RUNNER_TEMP/of-venv"
+          "$RUNNER_TEMP/of-venv/bin/python" -m pip install -r verification/of_lgbm_requirements.txt
+          case "$GAME" in
+            power) HIST=verification/of_lgbm_data/power_history_archive.csv ;;
+            lotto) HIST=verification/of_lgbm_data/lotto_history_mirror.csv ;;
+            539) HIST=verification/of_lgbm_data/539_history_mirror.csv ;;
+          esac
+          echo "HIST=$HIST" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/of-venv/bin/python" verification/limix_1016_integration_e2e.py prepare --game "$GAME" --csv "$HIST"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install isolated LimiX and run actual checkpoint inference
+        run: |
+          python -m venv "$RUNNER_TEMP/limix-venv"
+          source "$RUNNER_TEMP/limix-venv/bin/activate"
+          python -m pip install ldm-limix huggingface-hub
+          python -m pip check
+          python verification/limix_1016_integration_e2e.py infer
+      - name: Run OpenFE 23 operators LightGBM and exact selection
+        run: |
+          "$RUNNER_TEMP/of-venv/bin/python" verification/limix_1016_integration_e2e.py finish --game "$GAME" --csv "$HIST"
+      - uses: actions/upload-artifact@v6
+        if: success()
+        with:
+          name: limix-integration-${{ matrix.game }}
+          path: limix-evidence.json
