@@ -3,7 +3,8 @@
 openfe==0.0.12
 lightgbm>=4.3,<5
 numpy
-pandas
+# OpenFE 0.0.12 group-by lookups require unobserved categories during screening.
+pandas==2.2.3
 scipy
 matplotlib
 pyarrow

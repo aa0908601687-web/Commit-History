@@ -253,16 +253,20 @@ def audit_and_score(train, labels, current, maximum, view):
         raise RuntimeError("empty chronological feature-validation interval")
     temp_name = os.path.join(tempfile.gettempdir(), f"of_lgbm_23ops_{os.getpid()}_{view}.feather")
     # OpenFE may create/remove this file. A unique name prevents cross-job collisions.
-    generated = OpenFE().fit(
-        data=train.copy(), label=labels.to_frame(),
-        task="classification", n_jobs=1, verbose=False,
-        categorical_features=list(CATEGORY_COLUMNS),
-        candidate_features_list=screen_candidates,
-        train_index=pd.Index(range(split)),
-        val_index=pd.Index(range(split, len(train))),
-        tmp_save_path=temp_name,
-        seed=20261115,
-    )
+    try:
+        generated = OpenFE().fit(
+            data=train.copy(), label=labels.to_frame(),
+            task="classification", n_jobs=1, verbose=False,
+            categorical_features=list(CATEGORY_COLUMNS),
+            candidate_features_list=screen_candidates,
+            train_index=pd.Index(range(split)),
+            val_index=pd.Index(range(split, len(train))),
+            tmp_save_path=temp_name,
+            seed=20261115,
+        )
+    except SystemExit as exc:
+        # OpenFE 0.0.12 can call exit() after reporting an internal exception.
+        raise RuntimeError("OpenFE feature screening exited before completion") from exc
     chosen, chosen_formulas = [], set()
     for node in witnesses + generated[:2]:
         formula = tree_to_formula(node)

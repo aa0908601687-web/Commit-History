@@ -2,6 +2,10 @@
 import random
 import sys
 import unittest
+from unittest.mock import patch
+
+import pandas as pd
+from openfe.FeatureGenerator import FNode, Node
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -18,6 +22,20 @@ class AllOperatorsContractTests(unittest.TestCase):
 
     def test_registry_is_exactly_23(self):
         self.assertEqual(len(system.supported_operators()), 23)
+
+    def test_grouped_distinct_count_with_absent_category(self):
+        frame = pd.DataFrame({
+            "value": pd.Categorical(["1", "2", "2"]),
+            "group": pd.Categorical(["0", "0", "1"], categories=["0", "1", "3"]),
+        })
+        node = Node("GroupByThenNUnique", [FNode("value"), FNode("group")])
+        self.assertEqual(node.calculate(frame).tolist(), [2, 2, 1])
+
+    def test_openfe_early_exit_is_an_error(self):
+        train, labels, current, _ = system.train_and_current_pooled(self.draws, 38)
+        with patch.object(system.OpenFE, "fit", side_effect=SystemExit(0)):
+            with self.assertRaisesRegex(RuntimeError, "screening exited"):
+                system.audit_and_score(train, labels, current, 38, "early_exit")
 
     def test_all_windows_strictly_causal(self):
         changed_far_past = list(self.draws)
