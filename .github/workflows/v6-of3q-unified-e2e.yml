@@ -98,7 +98,7 @@ jobs:
           PY
       - name: Upload core evidence
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: v6-unified-core-${{ github.run_id }}
           path: v6-unified-core.json

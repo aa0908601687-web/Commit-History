@@ -43,7 +43,7 @@ jobs:
           print("PASS: 1964 normalized rows match, production gate unchanged")
           PY
       - name: Save review report only
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         if: always()
         with:
           name: of-lgbm-dated-source-semantic-comparison

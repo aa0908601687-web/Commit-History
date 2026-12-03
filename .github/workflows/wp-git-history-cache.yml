@@ -36,7 +36,7 @@ jobs:
           python Git-History-Cache/git_history_cache.py --repository "$REPOSITORY" --cache .wp-git-cache/history.json --report-dir git-history-report --pick
           cp .wp-git-cache/history.json git-history-report/history.json
       - name: Upload history cache and charts
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: wp-git-history-${{ github.run_id }}-${{ github.run_attempt }}
           path: git-history-report/
@@ -55,7 +55,7 @@ jobs:
           python-version: '3.11'
       - name: Test cumulative metrics
         run: python -m unittest discover -s Git-History-Cache -p 'test_cache_totals.py' -v
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v7
         with:
           name: wp-git-history-${{ github.run_id }}-${{ github.run_attempt }}
           path: git-history-report
@@ -63,7 +63,7 @@ jobs:
         env:
           GH_METRICS_TOKEN: ${{ github.token }}
         run: python Git-History-Cache/cache_totals.py
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: wp-cache-totals-${{ github.run_id }}-${{ github.run_attempt }}
           path: git-history-report/cache_totals.json

@@ -125,7 +125,7 @@ jobs:
           print(json.dumps({'offline_cutoff':a['data']['cutoff'],'live_merged_cutoff':c['merged_cutoff'],'api_rows':c['api_rows'],'new_draws':c['new_draw_count'],'status':c['status'],'production_verified':False}))
           PY
       - name: Upload verification artifacts
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: v6-post-merge-e2e-evidence
           path: |

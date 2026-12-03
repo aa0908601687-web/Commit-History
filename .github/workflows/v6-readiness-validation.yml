@@ -77,7 +77,7 @@ jobs:
           PY
       - name: Upload separate scope-aware evidence
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: v6-validation-coverage-and-causal-audit
           path: |
